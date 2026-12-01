@@ -1390,8 +1390,13 @@ void main(void) {
 		return;
 	}
 	float f = (scl_slope * float(texture(intensityVol, vx.xyz).r)) + scl_inter;
-	//display threshold: calibrated values outside [threshold_min, threshold_max] are transparent
-	if ((isThresholdMin && !(f >= threshold_min)) || (isThresholdMax && !(f <= threshold_max))) {
+	//display threshold: calibrated values outside [threshold_min, threshold_max] are transparent;
+	//with threshold_min > threshold_max, those strictly between threshold_max and threshold_min are
+	//(a band hidden about 0, e.g. |v| < t for a signed map). NaN is hidden either way.
+	bool isBand = isThresholdMin && isThresholdMax && (threshold_min > threshold_max);
+	bool isHidden = isBand ? !((f >= threshold_min) || (f <= threshold_max))
+		: ((isThresholdMin && !(f >= threshold_min)) || (isThresholdMax && !(f <= threshold_max)));
+	if (isHidden) {
 		if (layer < 1.0)
 			FragColor = vec4(0.0, 0.0, 0.0, 0.0);
 		else

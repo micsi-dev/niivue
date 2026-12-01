@@ -49,7 +49,9 @@ export class NVImage {
     /**
      * Display threshold, in calibrated units (scl_slope/scl_inter applied): voxels whose value is
      * below threshold_min or above threshold_max are transparent. Independent of the window
-     * (cal_min/cal_max) and applied on the GPU. NaN (default) disables that bound.
+     * (cal_min/cal_max) and applied on the GPU. NaN (default) disables that bound. With both set and
+     * threshold_min > threshold_max, the values strictly between threshold_max and threshold_min are
+     * transparent instead (e.g. 0.3 and -0.3 hide |v| < 0.3 and show both tails of a signed map).
      */
     threshold_min = NaN
     /** Upper display threshold, see threshold_min. NaN (default) = no upper limit. */

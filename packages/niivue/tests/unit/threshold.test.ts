@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import { Niivue, NVImage } from '../../src/niivue/index.js' // note the js extension
-import { configureColormapUniforms, thresholdBounds } from '../../src/niivue/data/VolumeLayerRenderer.js'
+import { configureColormapUniforms, thresholdBounds, thresholdHides } from '../../src/niivue/data/VolumeLayerRenderer.js'
 import { fragOrientShader } from '../../src/shader-srcs.js'
 import { makeVolume } from './helpers/nifti.js'
 
@@ -92,4 +92,19 @@ test('setThreshold sets the bounds and recomposites once', async () => {
   nv.setThreshold(b.id, NaN, NaN)
   expect(thresholdBounds(b).isThresholdMin).toBe(false)
   expect(n).toBe(3)
+})
+
+test('a range keeps the values inside it; NaN is hidden', () => {
+  const thr = thresholdBounds({ threshold_min: 3, threshold_max: 8 })
+  expect([2.9, 3, 5, 8, 8.1, NaN].map((f) => thresholdHides(f, thr))).toEqual([true, false, false, false, true, true])
+  const lower = thresholdBounds({ threshold_min: 3, threshold_max: NaN })
+  expect([2, 3, 100].map((f) => thresholdHides(f, lower))).toEqual([true, false, false])
+  expect(thresholdHides(NaN, thresholdBounds({ threshold_min: NaN, threshold_max: NaN }))).toBe(false)
+})
+
+test('min > max hides the band between them and keeps both tails (signed maps)', () => {
+  const thr = thresholdBounds({ threshold_min: 0.3, threshold_max: -0.3 })
+  expect([-1, -0.3, -0.29, 0, 0.29, 0.3, 1, NaN].map((f) => thresholdHides(f, thr))).toEqual([false, false, true, true, true, false, false, true])
+  // the shader makes the same choice
+  expect(fragOrientShader).toMatch(/threshold_min > threshold_max/)
 })
