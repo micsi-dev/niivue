@@ -211,6 +211,21 @@ export function thresholdBounds(overlayItem: Pick<NVImage, 'threshold_min' | 'th
 }
 
 /**
+ * Whether a display threshold hides a calibrated value `f` (as the orient shader decides):
+ * outside [thresholdMin, thresholdMax]; or, with both bounds set and thresholdMin > thresholdMax,
+ * strictly between thresholdMax and thresholdMin. NaN is hidden while any bound is set.
+ * @param f - calibrated voxel value
+ * @param thr - bounds from thresholdBounds
+ * @returns true when the voxel is transparent
+ */
+export function thresholdHides(f: number, thr: ReturnType<typeof thresholdBounds>): boolean {
+    if (thr.isThresholdMin && thr.isThresholdMax && thr.thresholdMin > thr.thresholdMax) {
+        return !(f >= thr.thresholdMin || f <= thr.thresholdMax)
+    }
+    return (thr.isThresholdMin && !(f >= thr.thresholdMin)) || (thr.isThresholdMax && !(f <= thr.thresholdMax))
+}
+
+/**
  * Parameters for configuring colormap uniforms
  */
 export interface ConfigureColormapUniformsParams {

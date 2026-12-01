@@ -7147,7 +7147,7 @@ if (perm[0] === 1 && perm[1] === 2 && perm[2] === 3) {
                     img2D[(j += 4)] = opacity
                     if (thr.isThresholdMin || thr.isThresholdMax) {
                         const f = raw * hdr.scl_slope + hdr.scl_inter
-                        if ((thr.isThresholdMin && !(f >= thr.thresholdMin)) || (thr.isThresholdMax && !(f <= thr.thresholdMax))) {
+                        if (VolumeLayerRenderer.thresholdHides(f, thr)) {
                             img2D[j] = 0
                         }
                     }
@@ -7894,6 +7894,8 @@ if (perm[0] === 1 && perm[1] === 2 && perm[2] === 3) {
      * Set the display threshold of a volume: voxels whose calibrated value (scl_slope/scl_inter applied)
      * is below `min` or above `max` are transparent. Independent of the window (cal_min/cal_max) and
      * applied on the GPU, so no mask volume is needed. Pass NaN (or omit `max`) for no limit on that side;
+     * with `min` > `max` the values strictly between `max` and `min` are transparent instead (a band
+     * hidden about 0 for a signed map, which shows both tails);
      * `setThreshold(id, NaN, NaN)` removes the threshold. Applies to scalar (non-label, non-RGB) volumes.
      * @param id - the ID of the NVImage
      * @param min - lowest value shown (inclusive), NaN for no lower limit
@@ -7901,6 +7903,7 @@ if (perm[0] === 1 && perm[1] === 2 && perm[2] === 3) {
      * @example
      * niivue.setThreshold(niivue.volumes[1].id, 3) // z-score overlay: show z >= 3
      * niivue.setThreshold(niivue.volumes[1].id, 3, 8) // show 3 <= z <= 8
+     * niivue.setThreshold(niivue.volumes[1].id, 0.3, -0.3) // signed map: hide -0.3 < v < 0.3
      */
     setThreshold(id: string, min: number = NaN, max: number = NaN): void {
         const idx = this.getVolumeIndexByID(id)
