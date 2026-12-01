@@ -102,7 +102,7 @@
         "http-server": "^14.1.1",
         "prettier": "^3.3.3",
         "regenerator-runtime": "^0.14.1",
-        "terser": "^5.31.3",
+        "terser": "^5.51.4",
         "tsup": "^8.1.2",
         "typedoc": "^0.28.5",
         "typedoc-docusaurus-theme": "^1.4.0",
