@@ -33,16 +33,16 @@
     "pub": "npm run build && npm publish --access public"
   },
   "dependencies": {
-    "vox-reader": "^3.0.0",
-    "nifti-reader-js": "^0.8.0"
+    "nifti-reader-js": "^0.8.0",
+    "vox-reader": "^3.0.0"
   },
   "devDependencies": {
     "@niivue/niivue": "*",
+    "prettier": "*",
     "tsup": "^8.1.2",
     "tsx": "^4.19.2",
     "typescript": "^5.5.3",
-    "vite": "^6.0.5",
-    "vitest": "^2.1.8",
-    "prettier": "*"
+    "vite": "^7.3.8",
+    "vitest": "^2.1.8"
   }
 }
